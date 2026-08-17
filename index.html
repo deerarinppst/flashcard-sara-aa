@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full w-full overflow-hidden">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บัตรคำสระอา (สระ -า)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            touch-action: manipulation;
+        }
+        /* Custom non-scroll viewport layout logic */
+        .highlight-sara {
+            color: #e11d48; /* Red highlight for สระอา */
+        }
+        /* 3D Card Flip Styles */
+        .perspective-container {
+            perspective: 1000px;
+        }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+        .card-face-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="h-full w-full bg-slate-100 flex flex-col justify-between overflow-hidden select-none text-slate-800">
+
+    <!-- Header Controls -->
+    <header class="w-full bg-white shadow-sm border-b border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 z-10">
+        <div class="flex items-center space-x-2">
+            <span class="bg-rose-500 text-white font-extrabold px-3 py-1 rounded-lg text-lg shadow-sm">สระ -า</span>
+            <h1 class="text-xl md:text-2xl font-bold text-slate-700 hidden sm:inline-block">บัตรคำเรียนรู้ภาษาไทย</h1>
+        </div>
+
+        <!-- Controls: Syllable Toggle & Display Mode -->
+        <div class="flex items-center space-x-2 md:space-x-4">
+            <!-- Syllable Filter -->
+            <div class="bg-slate-100 p-1 rounded-xl flex border border-slate-200 shadow-inner">
+                <button id="btn-1-syl" onclick="setSyllable(1)" class="px-3 py-1.5 text-sm md:text-base font-bold rounded-lg transition-all duration-200 bg-rose-500 text-white shadow-sm">
+                    1 พยางค์
+                </button>
+                <button id="btn-2-syl" onclick="setSyllable(2)" class="px-3 py-1.5 text-sm md:text-base font-bold rounded-lg transition-all duration-200 text-slate-600 hover:text-rose-500">
+                    2 พยางค์
+                </button>
+            </div>
+
+            <!-- View Mode Switch -->
+            <div class="bg-slate-100 p-1 rounded-xl flex border border-slate-200 shadow-inner">
+                <button id="btn-single-mode" onclick="setViewMode('single')" class="px-3 py-1.5 text-sm md:text-base font-bold rounded-lg transition-all duration-200 bg-white text-slate-800 shadow-sm border border-slate-200">
+                    🎴 บัตรคำ
+                </button>
+                <button id="btn-grid-mode" onclick="setViewMode('grid')" class="px-3 py-1.5 text-sm md:text-base font-bold rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-800">
+                    📊 ตารางรวม
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Display Area (Fits 100% viewport without scroll) -->
+    <main class="flex-1 w-full p-3 md:p-6 flex items-center justify-center overflow-hidden relative">
+
+        <!-- MODE 1: SINGLE FLASHCARD VIEW -->
+        <div id="single-view" class="w-full h-full max-w-4xl flex flex-col items-center justify-between py-2">
+            <!-- Progress / Counter -->
+            <div class="text-slate-400 font-semibold text-sm md:text-base bg-white/70 backdrop-blur px-4 py-1 rounded-full border border-slate-200 shadow-xs">
+                คำที่ <span id="current-index-text" class="text-rose-600 font-bold">1</span> จาก <span id="total-count-text" class="font-bold">15</span>
+            </div>
+
+            <!-- Card Box (3D Flip Container) -->
+            <div class="perspective-container w-full flex-1 max-h-[60vh] my-3 cursor-pointer select-none">
+                <div id="card-inner" onclick="toggleFlip()" class="card-inner w-full h-full">
+                    
+                    <!-- CARD FRONT -->
+                    <div class="card-face bg-white border-4 border-rose-200 rounded-3xl shadow-xl flex flex-col items-center justify-center p-6 transition-all duration-300 hover:border-rose-400 hover:shadow-2xl">
+                        <div class="absolute top-4 left-4 bg-rose-50 text-rose-500 font-bold text-xs md:text-sm px-3 py-1 rounded-full border border-rose-100 flex items-center gap-1">
+                            <span>🔄 แตะที่บัตรเพื่อพลิกดูคำอ่านและความหมาย</span>
+                        </div>
+                        <!-- Word Display -->
+                        <div id="single-word-display" class="text-[18vh] md:text-[22vh] font-extrabold tracking-wide leading-none transition-all duration-200">
+                            <!-- Dynamic Content -->
+                        </div>
+                    </div>
+
+                    <!-- CARD BACK -->
+                    <div class="card-face card-face-back bg-gradient-to-br from-rose-50 via-white to-rose-100 border-4 border-rose-400 rounded-3xl shadow-xl flex flex-col justify-between p-4 md:p-6">
+                        <div class="flex items-center justify-between border-b border-rose-200 pb-2">
+                            <span class="bg-rose-500 text-white font-bold text-xs md:text-sm px-3 py-1 rounded-full">หลังบัตรคำ</span>
+                            <span class="text-xs md:text-sm text-slate-500 font-medium flex items-center gap-1">🔄 แตะเพื่อพลิกกลับ</span>
+                        </div>
+
+                        <div class="flex-1 flex flex-col justify-center space-y-3 md:space-y-4 my-2 text-center">
+                            <!-- Word Title -->
+                            <div id="back-word-title" class="text-3xl md:text-5xl font-extrabold text-slate-800"></div>
+
+                            <!-- Spelling -->
+                            <div class="bg-white/90 backdrop-blur rounded-2xl p-2.5 md:p-4 border border-rose-200 shadow-sm">
+                                <div class="text-xs md:text-sm font-bold text-rose-500 mb-1">🗣️ การสะกดคำ</div>
+                                <div id="back-word-spell" class="text-xl md:text-3xl font-extrabold text-slate-700"></div>
+                            </div>
+
+                            <!-- Meaning -->
+                            <div class="bg-white/90 backdrop-blur rounded-2xl p-2.5 md:p-4 border border-rose-200 shadow-sm">
+                                <div class="text-xs md:text-sm font-bold text-rose-500 mb-1">📖 ความหมาย</div>
+                                <div id="back-word-meaning" class="text-base md:text-xl font-bold text-slate-600 leading-snug"></div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="w-full flex items-center justify-center space-x-4 md:space-x-8 shrink-0">
+                <button onclick="prevCard()" class="px-6 py-3 bg-white border-2 border-slate-200 text-slate-700 font-bold text-base md:text-lg rounded-2xl shadow-md hover:bg-slate-50 hover:border-slate-300 active:scale-95 transition-all duration-150 flex items-center">
+                    <svg class="w-5 h-5 mr-1 stroke-current" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                    ย้อนกลับ
+                </button>
+                <button onclick="nextCard()" class="px-8 py-3 bg-rose-500 border-2 border-rose-600 text-white font-bold text-base md:text-lg rounded-2xl shadow-md hover:bg-rose-600 active:scale-95 transition-all duration-150 flex items-center">
+                    คำถัดไป
+                    <svg class="w-5 h-5 ml-1 stroke-current" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- MODE 2: GRID OVERVIEW VIEW (Strictly No-Scrollable 15 cards grid) -->
+        <div id="grid-view" class="w-full h-full hidden flex-col justify-between">
+            <div id="grid-container" class="w-full h-full grid grid-cols-3 sm:grid-cols-5 grid-rows-5 sm:grid-rows-3 gap-2 md:gap-4 p-1">
+                <!-- Grid Items Dynamically Generated Here -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Info -->
+    <footer class="w-full bg-white border-t border-slate-200 px-4 py-2 text-center text-xs text-slate-400 shrink-0">
+        บัตรคำเรียนรู้สระภาษาไทย • สระอา (-า)
+    </footer>
+
+    <script>
+        // Data sets: 15 words for 1 syllable & 15 words for 2 syllables with spelling & meanings
+        const wordsData = {
+            1: [
+                { word: "ตา", spell: "ตอ - อา ➔ ตา", meaning: "อวัยวะสำหรับมองเห็น หรือ พ่อของแม่" },
+                { word: "มา", spell: "มอ - อา ➔ มา", meaning: "เคลื่อนมาทางนี้ (ตรงข้ามกับ ไป)" },
+                { word: "ขา", spell: "ขอ - อา ➔ ขา", meaning: "อวัยวะตั้งแต่สะโพกถึงข้อเท้า ใช้ยืนหรือเดิน" },
+                { word: "หา", spell: "หอ - อา ➔ หา", meaning: "ค้นเพื่อให้พบ หรือ ไปเยี่ยมเยียน" },
+                { word: "นา", spell: "นอ - อา ➔ นา", meaning: "พื้นที่สำหรับปลูกข้าว" },
+                { word: "ยา", spell: "ยอ - อา ➔ ยา", meaning: "สิ่งที่ใช้บำบัด รักษา หรือป้องกันโรค" },
+                { word: "ฝา", spell: "ฝอ - อา ➔ ฝา", meaning: "สิ่งสำหรับปิดภาชนะ หรือเครื่องกั้นห้อง" },
+                { word: "กา", spell: "กอ - อา ➔ กา", meaning: "นกชนิดหนึ่งตัวสีดำ หรือ ภาชนะใส่น้ำร้อน" },
+                { word: "ชา", spell: "ชอ - อา ➔ ชา", meaning: "เครื่องดื่ม หรือ อาการที่ไม่รู้สึกเจ็บปวด" },
+                { word: "ฮา", spell: "ฮอ - อา ➔ ฮา", meaning: "เสียงหัวเราะพร้อมกัน, สนุกสนานขำขัน" },
+                { word: "ทา", spell: "ทอ - อา ➔ ทา", meaning: "ไล้ หรือ ป้าย สิ่งใดสิ่งหนึ่งบนพื้นผิว" },
+                { word: "ลา", spell: "ลอ - อา ➔ ลา", meaning: "สัตว์ชนิดหนึ่งคล้ายม้า หรือ การบอกกล่าวเพื่อจากไป" },
+                { word: "ปา", spell: "ปอ - อา ➔ ปา", meaning: "ซัดวัตถุออกไปโดยเน้นเป้าหมาย" },
+                { word: "สา", spell: "สอ - อา ➔ สา", meaning: "ชื่อต้นไม้ชนิดหนึ่งที่นิยมนำเปลือกมาทำกระดาษ" },
+                { word: "วา", spell: "วอ - อา ➔ วา", meaning: "หน่วยวัดความยาวของไทย เท่ากับ 2 เมตร" }
+            ],
+            2: [
+                { word: "ทายา", spell: "ทอ - อา ➔ ทา | ยอ - อา ➔ ยา", meaning: "นำยามาป้ายหรือไล้บริเวณที่ป่วยหรือเจ็บ" },
+                { word: "มาหา", spell: "มอ - อา ➔ มา | หอ - อา ➔ หา", meaning: "เดินทางมาพบปะหรือพบบุคคลใดบุคคลหนึ่ง" },
+                { word: "ตามา", spell: "ตอ - อา ➔ ตา | มอ - อา ➔ มา", meaning: "คุณตาเป็นฝ่ายเดินทางมาหา" },
+                { word: "ราคา", spell: "รอ - อา ➔ รา | คอ - อา ➔ คา", meaning: "มูลค่าของสิ่งของคิดเป็นจำนวนเงิน" },
+                { word: "ดารา", spell: "ดอ - อา ➔ ดา | รอ - อา ➔ รา", meaning: "ดวงดาวบนท้องฟ้า หรือ นักแสดงที่มีชื่อเสียง" },
+                { word: "ศาลา", spell: "สอ - อา ➔ ศา | ลอ - อา ➔ ลา", meaning: "อาคารโถง หรือ เรือนพักชั่วคราวริมทาง" },
+                { word: "วาจา", spell: "วอ - อา ➔ วา | จอ - อา ➔ จา", meaning: "คำพูด หรือ ถ้อยคำภาษา" },
+                { word: "ภาษา", spell: "ภอ - อา ➔ ภา | สอ - อา ➔ สา", meaning: "ถ้อยคำที่ใช้พูดหรือเขียนเพื่อสื่อสารกัน" },
+                { word: "ราชา", spell: "รอ - อา ➔ รา | ชอ - อา ➔ ชา", meaning: "พระมหากษัตริย์ หรือ ผู้เป็นใหญ่" },
+                { word: "คาถา", spell: "คอ - อา ➔ คา | ถอ - อา ➔ ถา", meaning: "บทสวดมนต์ หรือ เวทมนตร์ศักดิ์สิทธิ์" },
+                { word: "กีฬา", spell: "กอ - อี ➔ กี | ลอ - อา ➔ ลา", meaning: "กิจกรรมหรือการเล่นเพื่อความสนุกและออกกำลังกาย" },
+                { word: "ฝากา", spell: "ฝอ - อา ➔ ฝา | กอ - อา ➔ กา", meaning: "ฝาปิดสำหรับภาชนะกาน้ำ" },
+                { word: "มานา", spell: "มอ - อา ➔ มา | นอ - อา ➔ นา", meaning: "เดินทางมายังทุ่งนา" },
+                { word: "หาตา", spell: "หอ - อา ➔ หา | ตอ - อา ➔ ตา", meaning: "ค้นหาหรือตามหาคุณตา" },
+                { word: "ยาชา", spell: "ยอ - อา ➔ ยา | ชอ - อา ➔ ชา", meaning: "ยาที่ทำให้หมดความรู้สึกเจ็บปวดเฉพาะที่" }
+            ]
+        };
+
+        // App State
+        let currentSyllable = 1; // 1 or 2
+        let currentIndex = 0;    // 0 to 14
+        let currentViewMode = 'single'; // 'single' or 'grid'
+        let isFlipped = false;
+
+        // Highlight 'า' in red HTML helper
+        function formatWordWithHighlight(word) {
+            return word.replace(/า/g, '<span class="highlight-sara">า</span>');
+        }
+
+        function toggleFlip() {
+            const cardInner = document.getElementById('card-inner');
+            isFlipped = !isFlipped;
+            if (isFlipped) {
+                cardInner.classList.add('is-flipped');
+            } else {
+                cardInner.classList.remove('is-flipped');
+            }
+        }
+
+        function resetFlip() {
+            isFlipped = false;
+            document.getElementById('card-inner').classList.remove('is-flipped');
+        }
+
+        // Render functions
+        function renderSingleCard() {
+            const item = wordsData[currentSyllable][currentIndex];
+            
+            // Front side
+            const wordContainer = document.getElementById('single-word-display');
+            wordContainer.innerHTML = formatWordWithHighlight(item.word);
+
+            // Back side
+            document.getElementById('back-word-title').innerHTML = formatWordWithHighlight(item.word);
+            document.getElementById('back-word-spell').innerText = item.spell;
+            document.getElementById('back-word-meaning').innerText = item.meaning;
+
+            // Update counter UI
+            document.getElementById('current-index-text').innerText = currentIndex + 1;
+            document.getElementById('total-count-text').innerText = wordsData[currentSyllable].length;
+        }
+
+        function renderGrid() {
+            const gridContainer = document.getElementById('grid-container');
+            gridContainer.innerHTML = '';
+            const list = wordsData[currentSyllable];
+
+            list.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white border-2 border-slate-200 rounded-2xl shadow-sm flex flex-col items-center justify-center hover:border-rose-400 hover:shadow-md transition-all cursor-pointer p-1";
+                
+                // Clicking a card in grid opens it in single mode facing front
+                card.onclick = () => {
+                    currentIndex = index;
+                    resetFlip();
+                    setViewMode('single');
+                };
+
+                const textSizeClass = currentSyllable === 1 
+                    ? "text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold" 
+                    : "text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold";
+
+                card.innerHTML = `
+                    <div class="text-slate-300 text-[10px] md:text-xs font-bold mb-1">${index + 1}</div>
+                    <div class="${textSizeClass} leading-tight">${formatWordWithHighlight(item.word)}</div>
+                `;
+                gridContainer.appendChild(card);
+            });
+        }
+
+        // State handlers
+        function setSyllable(num) {
+            currentSyllable = num;
+            currentIndex = 0; // Reset index when changing syllable count
+            resetFlip();
+
+            // Update Syllable Buttons UI
+            const btn1 = document.getElementById('btn-1-syl');
+            const btn2 = document.getElementById('btn-2-syl');
+
+            if (num === 1) {
+                btn1.className = "px-3 py-1.5 text-sm md:text-base font-bold rounded-lg transition-all duration-200 bg-rose-500 text-white shadow-sm";
+                btn2.className = "px-3 py-1.5 text-sm md:text-base font-bold rounded-lg transition-all duration-200 text-slate-600 hover:text-rose-500";
+            } else {
+                btn2.className = "px-3 py-1.5 text-sm md:text-base font-bold rounded-lg transition-all duration-200 bg-rose-500 text-white shadow-sm";
+                btn1.className = "px-3 py-1.5 text-sm md:text-base font-bold rounded-lg transition-all duration-200 text-slate-600 hover:text-rose-500";
+            }
+
+            renderSingleCard();
+            renderGrid();
+        }
+
+        function setViewMode(mode) {
+            currentViewMode = mode;
+            const singleView = document.getElementById('single-view');
+            const gridView = document.getElementById('grid-view');
+            const btnSingle = document.getElementById('btn-single-mode');
+            const btnGrid = document.getElementById('btn-grid-mode');
+
+            if (mode === 'single') {
+                singleView.classList.remove('hidden');
+                singleView.classList.add('flex');
+                gridView.classList.remove('flex');
+                gridView.classList.add('hidden');
+
+                btnSingle.className = "px-3 py-1.5 text-sm md:text-base font-bold rounded-lg transition-all duration-200 bg-white text-slate-800 shadow-sm border border-slate-200";
+                btnGrid.className = "px-3 py-1.5 text-sm md:text-base font-bold rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-800";
+            } else {
+                gridView.classList.remove('hidden');
+                gridView.classList.add('flex');
+                singleView.classList.remove('flex');
+                singleView.classList.add('hidden');
+
+                btnGrid.className = "px-3 py-1.5 text-sm md:text-base font-bold rounded-lg transition-all duration-200 bg-white text-slate-800 shadow-sm border border-slate-200";
+                btnSingle.className = "px-3 py-1.5 text-sm md:text-base font-bold rounded-lg transition-all duration-200 text-slate-600 hover:text-slate-800";
+            }
+        }
+
+        function nextCard() {
+            const list = wordsData[currentSyllable];
+            currentIndex = (currentIndex + 1) % list.length;
+            resetFlip();
+            renderSingleCard();
+        }
+
+        function prevCard() {
+            const list = wordsData[currentSyllable];
+            currentIndex = (currentIndex - 1 + list.length) % list.length;
+            resetFlip();
+            renderSingleCard();
+        }
+
+        // Keyboard Navigation Support (Left / Right Arrow Keys to Navigate, Space to Flip)
+        document.addEventListener('keydown', (e) => {
+            if (currentViewMode === 'single') {
+                if (e.key === 'ArrowRight') {
+                    nextCard();
+                } else if (e.key === 'ArrowLeft') {
+                    prevCard();
+                } else if (e.key === ' ') {
+                    e.preventDefault();
+                    toggleFlip();
+                }
+            }
+        });
+
+        // Initialize display on load
+        window.onload = function() {
+            renderSingleCard();
+            renderGrid();
+        };
+    </script>
+</body>
+</html>
